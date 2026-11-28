@@ -47,19 +47,46 @@ jamais à la décision d'un agent.
 - Devrait bien marcher : quand il faut de la stabilité : un peu de hasard ne le fait pas changer.
 - Devrait mal marcher : quand la situation change, car il traîne tout son passé et réagit plus
   lentement que HCR.
+  
 ## Étape 1 – Le jeu de base
- 
+
 ### Commandes
 ```bash
+python3 main.py --regles HCR MAJORITE
+python3 main.py --regles HCR MAJORITE --courbes 5 --graines 5
 ```
- 
+Paramètres : N = 100, m = 10, 1 000 tours maximum, graines 0 à 199 (tableau) et 0 à 4 (courbes).
+
 ### Résultats
- 
-![Étape 1](captures/...)
- 
+
+![Étape 1 – tableau](captures/etape1_tableau.png)
+
+| Règle | Converge | Tours moyens | Médiane | Max | Rouge gagne | Majorité initiale gagne |
+|---|---|---|---|---|---|---|
+| HCR | 100 % | 22,1 | 21 | 47 | 50,0 % | 94,6 % |
+| MAJORITÉ | 100 % | 25,8 | 23 | 107 | 50,5 % | 93,5 % |
+
+![Étape 1 – courbes](captures/etape1_courbes.png)
+
+- Les deux règles convergent toujours : une convention apparaît dans les 200 parties.
+- HCR converge un peu plus vite que MAJORITÉ (22 tours contre 26 en moyenne), comme prévu dans les
+  fiches : HCR oublie le passé et suit la tendance récente, alors que MAJORITÉ traîne tout son historique.
+  Le pire cas de MAJORITÉ (107 tours) est deux fois plus long que celui de HCR (47).
+- Sur les courbes, toutes les parties partent autour de 50 % puis filent vers 0 % ou 100 %.
+  MAJORITÉ avance par paliers : après un nombre pair de rencontres, beaucoup d'agents sont à égalité
+  et gardent leur couleur.
+
 ### Question : quelle couleur l'emporte ?
- 
- 
+
+**Aucune : le rouge gagne une fois sur deux (50 % avec HCR, 50,5 % avec MAJORITÉ).**
+
+Le jeu est symétrique : le gain est le même pour deux rouges que pour deux bleus, et les règles
+gardent la couleur en cas d'égalité, donc rien ne favorise une couleur.
+
+C'est le **hasard du départ** qui décide : la couleur légèrement majoritaire au tour 0 gagne dans
+environ 94 % des parties. Un petit avantage au départ fait boule de neige : plus une couleur est
+fréquente, plus les agents la rencontrent, plus ils l'adoptent. Les quelques parties où la
+minorité gagne viennent du hasard des premières rencontres, quand l'écart de départ est très faible.
 ## Étape 2 – Nouvelles règles
  
 J'ajoute deux règles absentes du cours. Je les ai choisies parce que …
