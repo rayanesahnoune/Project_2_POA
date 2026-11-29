@@ -27,8 +27,45 @@ def hcr(agent):
         return autre
     return moi
 
+# ---------------- Étape 2 : règles absentes du cours ----------------
+
+def imitation(agent):
+    """IMITATION : prend la couleur de son dernier partenaire."""
+    return agent.dernier_partenaire
+
+
+def imitation_proba(agent):
+    """IMITATION HÉSITANTE (modèle de l'électeur, « voter model ») :
+    si le dernier partenaire portait l'autre couleur, l'agent la copie
+    une fois sur deux seulement ; sinon il garde la sienne."""
+    if agent.dernier_partenaire != agent.couleur and agent.rng.random() < 0.5:
+        return agent.dernier_partenaire
+    return agent.couleur
+
+
+def wsls(agent):
+    """GAGNER-RESTER / PERDRE-CHANGER (comme PAVLOV en partie 1) :
+    s'il a gagné au dernier tour il garde sa couleur, sinon il change."""
+    if agent.dernier_gain == 1:
+        return agent.couleur
+    return AUTRE[agent.couleur]
+
+
+def seuil(agent):
+    """SEUIL : change seulement si au moins 70 % de sa mémoire récente
+    est de l'autre couleur (plus prudent que HCR, qui change dès 51 %)."""
+    autre = AUTRE[agent.couleur]
+    part_autre = sum(1 for vue in agent.memoire if vue == autre) / len(agent.memoire)
+    if part_autre >= 0.7:
+        return autre
+    return agent.couleur
+
 
 REGLES = {
     "MAJORITE": majorite,
     "HCR": hcr,
+    "IMITATION": imitation,
+    "IMITATION_PROBA": imitation_proba,
+    "WSLS": wsls,
+    "SEUIL": seuil,
 }

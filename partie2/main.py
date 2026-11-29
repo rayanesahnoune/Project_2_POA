@@ -30,11 +30,11 @@ def main():
     graines = list(range(args.graine_depart, args.graine_depart + args.graines))
     print(f"N={args.n}  mémoire={args.memoire}  max_tours={args.max_tours}  "
           f"graines {graines[0]} à {graines[-1]}")
-    print(f"\n{'Règle':<12}{'converge':>10}{'tours moy':>11}{'médiane':>9}{'max':>6}"
+    print(f"\n{'Règle':<17}{'converge':>10}{'tours moy':>11}{'médiane':>9}{'max':>6}"
           f"{'rouge gagne':>13}{'majorité initiale gagne':>25}")
     for nom in args.regles:
         r = resume(experience(nom, args.n, args.memoire, args.max_tours, graines))
-        print(f"{nom:<12}{fmt(r['converge_pct']):>9}%{fmt(r['tours_moyen']):>11}"
+        print(f"{nom:<17}{fmt(r['converge_pct']):>9}%{fmt(r['tours_moyen']):>11}"
               f"{fmt(r['tours_median']):>9}{fmt(r['tours_max']):>6}"
               f"{fmt(r['rouge_gagne_pct']):>12}%{fmt(r['majorite_initiale_gagne_pct']):>24}%")
 

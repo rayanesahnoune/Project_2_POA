@@ -47,7 +47,7 @@ jamais à la décision d'un agent.
 - Devrait bien marcher : quand il faut de la stabilité : un peu de hasard ne le fait pas changer.
 - Devrait mal marcher : quand la situation change, car il traîne tout son passé et réagit plus
   lentement que HCR.
-  
+
 ## Étape 1 – Le jeu de base
 
 ### Commandes
@@ -89,21 +89,37 @@ fréquente, plus les agents la rencontrent, plus ils l'adoptent. Les quelques pa
 minorité gagne viennent du hasard des premières rencontres, quand l'écart de départ est très faible.
 ## Étape 2 – Nouvelles règles
  
-J'ajoute deux règles absentes du cours. Je les ai choisies parce que …
- 
-### Règle 3 : …
-- Règle :
-- Origine :
-- Devrait bien marcher :
-- Devrait mal marcher :
-### Règle 4 : …
-- Règle :
-- Origine :
-- Devrait bien marcher :
-- Devrait mal marcher :
-### Commande
-```bash
-```
+J'ajoute quatre règles absentes du cours. Je les ai choisies pour comparer deux familles :
+les règles **sans mémoire**, qui ne regardent que le dernier partenaire (IMITATION, IMITATION_PROBA, WSLS),
+et une règle **avec mémoire mais plus prudente** que HCR (SEUIL).
+
+### IMITATION
+- Règle : l'agent prend la couleur de son dernier partenaire.
+- Origine : imitation simple, la règle la plus naïve possible.
+- Devrait bien marcher : elle réagit tout de suite, sans attendre d'accumuler des observations.
+- Devrait mal marcher : quand un rouge rencontre un bleu, les **deux** copient l'autre en même temps,
+  donc ils échangent simplement leurs couleurs : la part de rouge risque de ne jamais bouger.
+
+### IMITATION_PROBA (imitation hésitante)
+- Règle : si le dernier partenaire portait l'autre couleur, l'agent la copie une fois sur deux.
+- Origine : « modèle de l'électeur » (voter model), un modèle classique d'opinion.
+- Devrait bien marcher : le hasard casse l'échange systématique d'IMITATION, donc elle devrait converger.
+- Devrait mal marcher : elle n'a pas de mémoire et ne suit pas la majorité, elle avance au hasard,
+  donc elle devrait être lente.
+
+### WSLS (gagner-rester, perdre-changer)
+- Règle : si l'agent a gagné au dernier tour (même couleur que son partenaire), il garde sa couleur ;
+  sinon il change.
+- Origine : Nowak et Sigmund (1993), c'est PAVLOV de la partie 1.
+- Devrait bien marcher : deux agents qui se ressemblent ne bougent plus.
+- Devrait mal marcher : quand un rouge rencontre un bleu, les deux perdent, donc les deux changent :
+  ils échangent leurs couleurs, comme avec IMITATION.
+
+### SEUIL
+- Règle : l'agent change seulement si au moins 70 % de sa mémoire récente est de l'autre couleur.
+- Origine : majorité qualifiée, une variante prudente de HCR.
+- Devrait bien marcher : il ne change pas sur un simple coup de hasard, donc il devrait toujours converger.
+- Devrait mal marcher : il attend une forte majorité avant de bouger, donc il devrait être plus lent que HCR.
  
 ### Résultats
  
