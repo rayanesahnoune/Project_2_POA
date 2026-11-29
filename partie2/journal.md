@@ -170,11 +170,52 @@ et la **mémoire** aide beaucoup : elle permet de suivre la tendance de la major
 d'une seule rencontre. HCR, qui suit la majorité récente, reste la meilleure règle.
  
 ## Étape 3 – Modifications du jeu
- 
-Je garde les mêmes règles et le même protocole, et je ne change qu'un élément du jeu à la fois.
-Je compare chaque résultat avec l'étape 1 et l'étape 2 : comme une seule chose change,
-c'est elle qui explique les différences.
- 
+
+Je garde le même protocole (N = 100, m = 10, 1 000 tours, graines 0 à 199) et je teste les deux règles
+du cours, HCR et MAJORITÉ. Je ne change qu'un élément du jeu à la fois, et je compare avec l'étape 1.
+
+### Modification 1 : agents têtus
+
+**Ce que ça change :** 5 % des agents (5 sur 100) ne changent jamais de couleur. Je teste deux cas :
+5 têtus tous ROUGES, puis 5 têtus de couleur tirée au hasard.
+
+**Pourquoi ce choix :** dans un vrai système multi-agents, certains agents ne suivent pas la règle commune
+(agents bloqués, anciens programmes, agents qui ont un intérêt à ne pas changer). Je veux savoir si une
+petite minorité qui ne bouge pas peut imposer sa convention, ou empêcher toute convention.
+
+**Prédiction (écrite AVANT de lancer) :**
+- **5 têtus rouges :**
+  - Le rouge devrait gagner beaucoup plus souvent qu'à l'étape 1 (50 %), parce que les têtus rouges
+    sont toujours là et poussent le rouge dans la mémoire de tout le monde.
+  - Mais une convention **bleue** devient impossible : les 5 têtus restent rouges pour toujours.
+    Quand le bleu est majoritaire au départ, les agents normaux devraient quand même passer au bleu
+    (5 % de rouge, c'est trop peu pour gagner une majorité dans une mémoire de 10), et la partie
+    devrait rester bloquée à 95 % de bleu sans jamais converger.
+  - Je prévois donc environ **50 % de parties qui convergent**, et toujours vers le rouge.
+- **5 têtus de couleur au hasard :** il y a presque toujours des têtus des deux couleurs.
+  « Tous la même couleur » devient impossible : **0 % de convergence**, mais la population devrait
+  quand même se ranger presque entièrement d'un côté.
+- **HCR contre MAJORITÉ :** même comportement pour les deux, car les deux suivent la majorité.
+
+### Modification 2 : voisinage
+
+**Ce que ça change :** les 100 agents sont placés sur une grille 10 × 10. Chacun ne rencontre plus
+n'importe qui au hasard, mais seulement un de ses voisins (haut, bas, gauche, droite).
+
+**Pourquoi ce choix :** dans la réalité, on ne rencontre pas toute la population, seulement son entourage.
+C'est encore plus « sans vue globale » que le jeu de base. Je veux savoir si une convention globale
+peut apparaître quand l'information ne circule que de proche en proche.
+
+**Prédiction (écrite AVANT de lancer) :**
+- La convergence devrait être **plus lente** qu'à l'étape 1 : une couleur doit se propager de voisin
+  en voisin à travers toute la grille, au lieu de se répandre d'un coup.
+- Des **zones** rouges et des zones bleues devraient se former. À la frontière entre deux zones,
+  un agent voit à peu près autant de rouge que de bleu et garde sa couleur (règle d'égalité) :
+  les frontières pourraient se figer, et certaines parties **ne plus converger du tout**.
+- Je prévois donc **moins de 100 % de convergence** et beaucoup plus de tours.
+- La couleur majoritaire au départ devrait moins souvent gagner, car ce qui compte, c'est la couleur
+  majoritaire **dans chaque quartier**, pas dans toute la population.
+
 ### Modification 1 : …
  
 **Ce que ça change :**
