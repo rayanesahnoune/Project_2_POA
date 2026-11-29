@@ -121,15 +121,53 @@ et une règle **avec mémoire mais plus prudente** que HCR (SEUIL).
 - Devrait bien marcher : il ne change pas sur un simple coup de hasard, donc il devrait toujours converger.
 - Devrait mal marcher : il attend une forte majorité avant de bouger, donc il devrait être plus lent que HCR.
  
+### Commande
+```bash
+python3 main.py --regles HCR MAJORITE IMITATION IMITATION_PROBA WSLS SEUIL
+python3 main.py --regles IMITATION WSLS IMITATION_PROBA SEUIL --courbes 3 --graines 3 --max-tours 300
+```
+Paramètres : N = 100, m = 10, 1 000 tours maximum, graines 0 à 199 (les mêmes qu'à l'étape 1).
+
 ### Résultats
- 
-![Étape 2](captures/...)
- 
+
+![Étape 2 – tableau](captures/etape2_tableau.png)
+
+| Règle | Converge | Tours moyens | Médiane | Max | Majorité initiale gagne |
+|---|---|---|---|---|---|
+| HCR | 100 % | 22,1 | 21 | 47 | 94,6 % |
+| MAJORITÉ | 100 % | 25,8 | 23 | 107 | 93,5 % |
+| IMITATION | **0 %** | – | – | – | – |
+| IMITATION_PROBA | 100 % | **267,9** | 214,5 | 975 | 57,6 % |
+| WSLS | **0 %** | – | – | – | – |
+| SEUIL | 100 % | 28,6 | 27 | 61 | 92,4 % |
+
+![Étape 2 – courbes](captures/etape2_courbes.png)
+
 ### Comparaison avec l'étape 1
-- La plus rapide :
-- La plus sûre :
-**Conclusion :**
- 
+
+1. **IMITATION et WSLS ne convergent jamais.** Sur les courbes, la part de rouge est parfaitement plate :
+   avec la graine 0, elle reste à 52 % pendant 1 000 tours. Quand un rouge rencontre un bleu, les deux
+   changent en même temps (IMITATION : chacun copie l'autre ; WSLS : les deux ont perdu). Ils échangent
+   donc leurs couleurs, et le nombre de rouges ne change jamais. Quand deux agents de même couleur se
+   rencontrent, personne ne change. La part de rouge est donc **figée** : aucune convention ne peut apparaître.
+
+2. **IMITATION_PROBA converge toujours, mais 12 fois plus lentement que HCR** (268 tours en moyenne, et
+   jusqu'à 975). Le hasard (copier une fois sur deux) casse l'échange systématique. Mais sans mémoire,
+   la règle ne suit pas la majorité : la part de rouge avance au hasard (les courbes zigzaguent).
+   C'est pour ça que la majorité de départ ne gagne que dans 58 % des cas, contre 95 % pour HCR.
+
+3. **SEUIL converge toujours, un peu plus lentement que HCR** (29 tours contre 22). Comme prévu,
+   il attend une majorité de 70 % dans sa mémoire avant de changer, donc il bouge moins souvent.
+
+- **La plus rapide :** HCR (22 tours en moyenne), puis MAJORITÉ (26) et SEUIL (29).
+- **La plus sûre :** HCR, MAJORITÉ, SEUIL et IMITATION_PROBA convergent dans 100 % des parties,
+  mais HCR a le pire cas le plus court (47 tours) : c'est la plus fiable.
+  IMITATION et WSLS ne convergent jamais.
+
+**Conclusion :** pour qu'une convention apparaisse, il ne suffit pas d'imiter les autres. Il faut que
+les agents **ne changent pas tous en même temps de façon symétrique** (sinon ils échangent leurs couleurs),
+et la **mémoire** aide beaucoup : elle permet de suivre la tendance de la majorité plutôt que le hasard
+d'une seule rencontre. HCR, qui suit la majorité récente, reste la meilleure règle.
  
 ## Étape 3 – Modifications du jeu
  
