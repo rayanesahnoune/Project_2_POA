@@ -8,6 +8,7 @@
   ou change sa couleur selon sa règle. On regarde si tout le monde finit de la même couleur.
 - Lien avec les systèmes multi-agents : une convention apparaît sans chef et sans que personne
   ne voie toute la population.
+
 ## Protocole
  
 | Paramètre | Valeur | Pourquoi |
@@ -28,7 +29,7 @@ de deux façons : sa **mémoire** (les m dernières couleurs seulement) et son *
 de ses propres partenaires. La mémoire n'est pas partagée et aucun agent ne voit la population entière
 (consigne du cours). La part de rouge dans toute la population ne sert qu'à mesurer le résultat,
 jamais à la décision d'un agent.
- 
+
 ## Règles du cours
  
 ### HCR (plus forte récompense cumulée)
@@ -40,6 +41,7 @@ jamais à la décision d'un agent.
   et l'adoptent vite (effet boule de neige).
 - Devrait mal marcher : quand la population est très partagée (50/50), car les mémoires
   sont mélangées et les agents hésitent.
+
 ### MAJORITÉ SIMPLE
 - Règle : l'agent change de couleur s'il a vu, depuis le début de la partie, plus de partenaires
   de l'autre couleur que de la sienne. Il compte tout son historique.
@@ -197,6 +199,55 @@ petite minorité qui ne bouge pas peut imposer sa convention, ou empêcher toute
   quand même se ranger presque entièrement d'un côté.
 - **HCR contre MAJORITÉ :** même comportement pour les deux, car les deux suivent la majorité.
 
+**Commande :**
+```bash
+python3 main.py --regles HCR MAJORITE --tetus 0.05
+python3 main.py --regles HCR MAJORITE --tetus 0.05 --couleur-tetus hasard
+python3 main.py --regles HCR MAJORITE --tetus 0.05 --courbes 5 --graines 5 --tag tetus
+```
+Paramètres : N = 100, m = 10, 1 000 tours maximum, graines 0 à 199, 5 têtus.
+
+**Résultat :**
+
+![Têtus rouges](captures/tetus_rouges.png)
+![Têtus au hasard](captures/tetus_hasard.png)
+![Courbes têtus rouges](captures/tetus_courbes.png)
+
+| Cas | Règle | Converge | Tours moyens | Rouge gagne | Majoritaire fin |
+|---|---|---|---|---|---|
+| Étape 1 (sans têtus) | HCR | 100 % | 22,1 | 50 % | 100 % |
+| 5 têtus rouges | HCR | 91 % | 18,4 | **100 %** | 99,6 % |
+| 5 têtus rouges | MAJORITÉ | 90,5 % | 20,9 | **100 %** | 99,5 % |
+| 5 têtus au hasard | HCR et MAJORITÉ | **3,5 %** | 18–20 | – | 97,9 % |
+
+**Ce que j'avais bien prédit :**
+- Avec des têtus rouges, toutes les parties qui convergent finissent **rouges** (100 %, contre 50 % à l'étape 1).
+- Une convention bleue est impossible : les parties qui ne convergent pas restent bloquées avec
+  une population presque entièrement bleue (sauf les 5 têtus rouges).
+- Avec des têtus au hasard, presque aucune partie ne converge (3,5 %), mais la population se range
+  quand même presque entièrement d'un côté (97,9 % portent la couleur majoritaire à la fin).
+- HCR et MAJORITÉ se comportent de la même façon.
+
+**Ce que j'avais mal prédit :**
+- Je pensais que seulement **50 %** des parties convergeraient avec les têtus rouges (celles où le rouge
+  part majoritaire). En réalité, **91 %** convergent vers le rouge. **5 têtus suffisent à faire basculer
+  la plupart des parties où le bleu était légèrement majoritaire au départ.** La majorité initiale ne gagne
+  plus que dans 80 % des cas, contre 95 % à l'étape 1.
+- Explication : au début, la population est très partagée (environ 50/50). Les 5 têtus ajoutent un petit
+  avantage permanent au rouge, au moment où tout se décide, et l'effet boule de neige fait le reste.
+  Sur les courbes, même la graine 3, qui part avec 49 % de rouge, finit entièrement rouge.
+  Le bleu ne gagne que quand il part avec une avance nette (environ 9 % des parties).
+- La convergence est aussi **plus rapide** (18 tours contre 22 avec HCR) : les têtus « poussent »
+  toujours dans le même sens.
+- Avec des têtus au hasard, les 3,5 % de parties qui convergent sont celles où les 5 têtus ont tiré
+  la même couleur. C'est rare : 2 chances sur 32 (environ 6 %), et il faut en plus que la population
+  aille de leur côté.
+
+**Ce que j'en retiens :** une toute petite minorité qui ne change jamais peut **imposer sa convention**
+à toute la population, à condition d'agir au début, quand la population hésite encore. Et des minorités
+têtues opposées empêchent toute convention parfaite.
+
+
 ### Modification 2 : voisinage
 
 **Ce que ça change :** les 100 agents sont placés sur une grille 10 × 10. Chacun ne rencontre plus
@@ -216,63 +267,74 @@ peut apparaître quand l'information ne circule que de proche en proche.
 - La couleur majoritaire au départ devrait moins souvent gagner, car ce qui compte, c'est la couleur
   majoritaire **dans chaque quartier**, pas dans toute la population.
 
-### Modification 1 : …
- 
-**Ce que ça change :**
- 
-**Pourquoi ce choix :**
- 
-**Prédiction (écrite AVANT de lancer) :**
- 
 **Commande :**
 ```bash
+python3 main.py --regles HCR MAJORITE --voisinage
+python3 main.py --regles HCR MAJORITE --voisinage --courbes 5 --graines 5 --tag voisinage
+python3 grille.py --regle MAJORITE --graine 0 --tours 0 100 1000
+python3 grille.py --regle HCR --graine 2 --tours 100 1000
 ```
- 
+Paramètres : N = 100 sur une grille 10 × 10, m = 10, 1 000 tours maximum, graines 0 à 199.
+
 **Résultat :**
- 
-![Modification 1](captures/...)
- 
-**Écart et explication :**
- 
+
+![Voisinage](captures/voisinage.png)
+![Courbes voisinage](captures/voisinage_courbes.png)
+![Grille MAJORITÉ](captures/grille_majorite.png)
+![Grille HCR](captures/grille_hcr.png)
+
+| Règle | Converge (étape 1 → voisinage) | Tours moyens (étape 1 → voisinage) | Majoritaire fin |
+|---|---|---|---|
+| HCR | 100 % → **76 %** | 22 → **348** | 91,1 % |
+| MAJORITÉ | 100 % → **1,5 %** | 26 → 315 | **66,2 %** |
+
 **Ce que j'avais bien prédit :**
- 
+- La convergence est **beaucoup plus lente** : 348 tours en moyenne avec HCR, contre 22 à l'étape 1
+  (16 fois plus). Une couleur doit se propager de voisin en voisin.
+- Des **zones** se forment : sur la grille, on voit un bloc rouge et un bloc bleu.
+- Moins de parties convergent.
+
 **Ce que j'avais mal prédit :**
- 
-**Ce que j'en retiens :**
- 
- 
-### Modification 2 : …
- 
-**Ce que ça change :**
- 
-**Pourquoi ce choix :**
- 
-**Prédiction (écrite AVANT de lancer) :**
- 
-**Commande :**
-```bash
-```
- 
-**Résultat :**
- 
-![Modification 2](captures/...)
- 
-**Écart et explication :**
- 
-**Ce que j'avais bien prédit :**
- 
-**Ce que j'avais mal prédit :**
- 
-**Ce que j'en retiens :**
- 
- 
+- Je n'avais pas prévu une telle **différence entre HCR et MAJORITÉ**.
+- **MAJORITÉ se fige** : seulement 1,5 % des parties convergent. Sur la grille de la graine 0, le tour 100
+  et le tour 1000 sont presque identiques (68 % de rouge). Sur les courbes, toutes les parties deviennent
+  plates. Explication : MAJORITÉ compte **tout son historique**. Un agent au milieu d'une zone a vu des
+  centaines de fois sa couleur. Même s'il se retrouve à la frontière, il faudrait des centaines de rencontres
+  contraires pour le faire changer. Les zones deviennent permanentes.
+- **HCR finit souvent par converger** (76 %) : comme elle ne retient que les 10 dernières rencontres, un agent
+  à la frontière peut changer d'avis. La frontière bouge au hasard (grille de la graine 2 entre le tour 100
+  et le tour 1000), jusqu'à ce qu'une couleur envahisse tout.
+
+**Ce que j'en retiens :** quand l'information ne circule que localement, des **conventions locales**
+apparaissent (une par zone). Pour arriver à une convention globale, il faut que les agents puissent
+**oublier** : une mémoire trop longue fige les zones. La meilleure règle dépend donc de la structure
+des rencontres. MAJORITÉ marchait presque aussi bien que HCR à l'étape 1, mais elle échoue presque
+toujours sur une grille.
+
 ## Impasses
 1. **Repartir de zéro.** J'ai d'abord récupéré un code complet généré d'un coup, puis je me suis perdu
    (branche git en trop, code pas compris, ancien code poussé par erreur). J'ai supprimé cette première
    version et reconstruit le code étape par étape (agent, règles, jeu, expériences) pour le comprendre.
+2. **IMITATION et WSLS ne convergent jamais.** Ce n'était pas un bug : quand un rouge et un bleu changent
+   en même temps, ils échangent leurs couleurs, donc la part de rouge ne bouge jamais. J'ai ajouté
+   IMITATION_PROBA (copier une fois sur deux seulement) pour casser cet échange.
+3. **Environnement Python perdu.** Mon venv avait disparu (matplotlib introuvable, et `pip` refusait
+   d'installer sur le Python du système) : je l'ai recréé (`python3 -m venv venv`) et j'ai réinstallé matplotlib.
+
 ## Conclusion
- 
- 
+
+1. **Une convention apparaît sans chef**, à condition que les agents suivent la majorité de ce qu'ils voient
+   (HCR, MAJORITÉ, SEUIL). Aucune couleur n'est favorisée : c'est le hasard du départ qui décide, puis
+   l'effet boule de neige.
+2. **Imiter ne suffit pas** : si deux agents différents changent en même temps de façon symétrique
+   (IMITATION, WSLS), ils échangent leurs couleurs et rien ne bouge.
+3. **Une petite minorité têtue peut imposer sa convention** (5 % de têtus rouges font gagner le rouge
+   dans 91 % des parties), et des minorités opposées empêchent toute convention parfaite.
+4. **La structure des rencontres change tout** : sur une grille, des zones se forment. Une mémoire longue
+   (MAJORITÉ) les fige, une mémoire courte (HCR) permet encore une convention globale.
+5. **Lien avec les systèmes multi-agents** : le comportement global émerge des interactions locales,
+   sans vue d'ensemble. Le choix de la règle et de qui rencontre qui compte autant que les agents eux-mêmes.
+
 ## Utilisation de l'IA
 Le code et une partie de la rédaction de ce journal ont été faits avec l'aide d'une IA générative.
 J'ai reconstruit le code étape par étape, relu, testé, vérifié des cas à la main,
@@ -282,17 +344,18 @@ et lancé moi-même toutes les expériences.
 ## Vérification à la main
 - **Mémoire de l'agent :** un agent BLEU avec une mémoire de 2 voit R, R, B. À la fin, sa mémoire contient
   R, B (le premier R est sorti), mais son compte garde R = 2, B = 1. Son dernier gain vaut 1.
+
   ![agent](captures/agent.png)
+
 - **HCR et MAJORITÉ ne décident pas pareil :** un agent ROUGE avec une mémoire de 3 voit
   R, R, R, R, R, B, B, R. Sa mémoire contient B, B, R, mais son compte vaut R = 6, B = 2.
   HCR ne regarde que la mémoire (2 B contre 1 R) : il passe BLEU.
   MAJORITÉ regarde tout le compte (6 R contre 2 B) : il reste ROUGE.
 - **Égalité :** un agent BLEU qui a vu R et B garde sa couleur, avec les deux règles.
 
-    ![règles](captures/regles.png)
- 
+  ![règles](captures/regles.png)
 
- - **Les paires :** avec 6 agents, chaque agent apparaît exactement une fois dans les paires.
+- **Les paires :** avec 6 agents, chaque agent apparaît exactement une fois dans les paires.
 - **Une première partie (graine 0, N = 100, m = 10) :** on part de 52 % de rouge, et le rouge l'emporte :
   au tour 24 avec HCR, au tour 31 avec MAJORITÉ.
   Les 10 premiers tours sont identiques pour les deux règles : tant qu'un agent a vu moins de 10 couleurs,

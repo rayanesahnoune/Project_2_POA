@@ -6,10 +6,10 @@ from agent import ROUGE
 from jeu import jouer_partie
 
 
-def experience(nom_regle, n, memoire, max_tours, graines):
+def experience(nom_regle, n, memoire, max_tours, graines, **options):
     """Une partie par graine. On utilise les MÊMES graines pour toutes les règles,
-    pour que la comparaison soit juste."""
-    return [jouer_partie(nom_regle, n, memoire, max_tours, g) for g in graines]
+    pour que la comparaison soit juste. `options` : tetus, couleur_tetus, voisinage (étape 3)."""
+    return [jouer_partie(nom_regle, n, memoire, max_tours, g, **options) for g in graines]
 
 
 def resume(resultats):
@@ -30,4 +30,8 @@ def resume(resultats):
         "rouge_gagne_pct": 100 * len(rouge_gagne) / len(converges) if converges else None,
         "majorite_initiale_gagne_pct": (100 * len(majorite_gagne) / len(avec_majorite)
                                         if avec_majorite else None),
+        # Étape 3 : même sans convergence complète, quelle part de la population
+        # porte la couleur majoritaire à la fin ? (100 % = convergence)
+        "majoritaire_fin_pct": 100 * statistics.mean(max(r["rouge_fin"], 1 - r["rouge_fin"])
+                                                     for r in resultats),
     }

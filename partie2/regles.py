@@ -27,6 +27,7 @@ def hcr(agent):
         return autre
     return moi
 
+
 # ---------------- Étape 2 : règles absentes du cours ----------------
 
 def imitation(agent):
